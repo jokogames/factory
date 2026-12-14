@@ -4103,7 +4103,7 @@ dependencies = [
 
 [[package]]
 name = "neon_server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "env_logger",
  "futures-util",
@@ -4117,7 +4117,7 @@ dependencies = [
 
 [[package]]
 name = "neon_shared"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "postcard",
  "serde",
@@ -4125,7 +4125,7 @@ dependencies = [
 
 [[package]]
 name = "neonforge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bevy",
  "ewebsock",
