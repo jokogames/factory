@@ -1,15 +1,15 @@
 //! Dedicated server: runs one world instance.
 //!
-//! Usage: neon-server [--port 7878] [--name "World name"] [--data ./server-data] [--no-lan]
+//! Usage: factory-server [--port 7878] [--name "World name"] [--data ./server-data] [--no-lan]
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use neon_server::net::{ServerConfig, serve};
-use neon_shared::protocol::DEFAULT_PORT;
+use factory_server::net::{ServerConfig, serve};
+use factory_shared::protocol::DEFAULT_PORT;
 
-const USAGE: &str = "neon-server [--port PORT] [--name NAME] [--data DIR] [--no-lan]";
+const USAGE: &str = "factory-server [--port PORT] [--name NAME] [--data DIR] [--no-lan]";
 
 enum Command {
     Run(ServerConfig, u16),
@@ -17,9 +17,9 @@ enum Command {
 }
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String> {
-    let mut port = std::env::var("NEON_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(DEFAULT_PORT);
-    let mut name = std::env::var("NEON_WORLD_NAME").unwrap_or_else(|_| "Monde principal".into());
-    let mut data = PathBuf::from(std::env::var("NEON_DATA").unwrap_or_else(|_| "server-data".into()));
+    let mut port = std::env::var("FACTORY_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(DEFAULT_PORT);
+    let mut name = std::env::var("FACTORY_WORLD_NAME").unwrap_or_else(|_| "Monde principal".into());
+    let mut data = PathBuf::from(std::env::var("FACTORY_DATA").unwrap_or_else(|_| "server-data".into()));
     let mut discoverable = true;
 
     while let Some(a) = args.next() {
@@ -48,7 +48,7 @@ fn run(config: ServerConfig, port: u16) -> std::io::Result<()> {
     let rt = tokio::runtime::Runtime::new()?;
     rt.block_on(async move {
         let listener = tokio::net::TcpListener::bind(config.bind).await?;
-        if let Some(ip) = neon_server::discovery::local_ipv4() {
+        if let Some(ip) = factory_server::discovery::local_ipv4() {
             log::info!("LAN address: {ip}:{port}");
         }
         let (tx, rx) = tokio::sync::watch::channel(false);

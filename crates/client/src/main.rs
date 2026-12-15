@@ -8,5 +8,5 @@ fn main() {
         update::on_launch();
         update::look_in_background();
     }
-    neonforge::run();
+    factory::run();
 }

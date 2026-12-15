@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use neon_shared::protocol::{DISCOVERY_MAGIC, DISCOVERY_PORT};
+use factory_shared::protocol::{DISCOVERY_MAGIC, DISCOVERY_PORT};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -49,7 +49,7 @@ where
     let stop = Arc::new(AtomicBool::new(false));
     let flag = stop.clone();
     std::thread::Builder::new()
-        .name("neon-discovery".into())
+        .name("factory-discovery".into())
         .spawn(move || {
             let mut buf = [0u8; 64];
             while !flag.load(Ordering::Relaxed) {

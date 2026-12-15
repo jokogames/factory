@@ -56,7 +56,7 @@ pub fn init() -> CrashReport {
         let text = format!(
             "v{} build {} · thread {thread}\n{loc}\n{msg}\n",
             env!("CARGO_PKG_VERSION"),
-            option_env!("NEON_BUILD").unwrap_or("dev")
+            option_env!("FACTORY_BUILD").unwrap_or("dev")
         );
         let _ = std::fs::write(crash_path(), text);
         previous(info);

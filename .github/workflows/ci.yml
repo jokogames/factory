@@ -6,17 +6,17 @@ name: CI
 # - Check: the tag matches Cargo.toml, format, clippy (game, server, browser), tests.
 # - Build <system>: the game (plain executable + Velopack installer that updates itself) and the
 #   match server when there is one, named <app>-<system>-<arch>[-setup].<ext> (see jokogames-com/app/shared/joko.js).
-# - Build Android: the APK (mobile first: NEON·FORGE is played on phones), neonforge-android.apk.
+# - Build Android: the APK (mobile first: Factory is played on phones), factory-android.apk.
 #   No browser game: the game embeds its own server (tokio), which the browser cannot run.
 # - Release (tags only): the GitHub release of the tag, marked latest. A re-run replaces its files.
 #   macOS runners are scarce: without one the release goes out without macOS, with a warning.
-# - Deploy (tags only): the landing page on https://<DEPLOY_HOST>/mobile/ through deploy/deploy.sh,
+# - Deploy (tags only): the landing page on https://<DEPLOY_HOST>/factory/ through deploy/deploy.sh,
 #   the machine set up on the way. Its downloads are read from the release.
 #
 # A version tag (v*) runs everything. "Run workflow" (workflow_dispatch) builds everything and
 # publishes nothing: a dry run. A push without a tag runs nothing.
 #
-# Secrets: DEPLOY_SSH_KEY. Variables: DEPLOY_HOST, NEON_DEFAULT_SERVER (optional: the public
+# Secrets: DEPLOY_SSH_KEY. Variables: DEPLOY_HOST, FACTORY_DEFAULT_SERVER (optional: the public
 # server the game offers).
 
 on:
@@ -28,15 +28,15 @@ env:
   CARGO_TERM_COLOR: always
   # The game and the server: their binaries (the release's file names start with them) and what
   # cargo builds each with.
-  APP: neonforge
-  SERVER: neon-server
-  GAME_ARGS: -p neonforge --bin neonforge
-  SERVER_ARGS: -p neon_server --bin neon-server
+  APP: factory
+  SERVER: factory-server
+  GAME_ARGS: -p factory --bin factory
+  SERVER_ARGS: -p factory_server --bin factory-server
   PACK_ID: NeonForge
-  PACK_TITLE: NEON·FORGE
+  PACK_TITLE: Factory
   # Built into the game: the version shown in its menu, the public server it offers.
-  NEON_BUILD: ${{ github.ref_name }}
-  NEON_DEFAULT_SERVER: ${{ vars.NEON_DEFAULT_SERVER }}
+  FACTORY_BUILD: ${{ github.ref_name }}
+  FACTORY_DEFAULT_SERVER: ${{ vars.FACTORY_DEFAULT_SERVER }}
   # Pinned to the velopack crate of Cargo.toml.
   VPK_VERSION: 1.3.39-g8d2844f
 
@@ -78,11 +78,11 @@ jobs:
         run: cargo fmt --all --check
 
       - name: Clippy (game)
-        run: cargo clippy --locked -p neonforge --all-targets -- -D warnings
+        run: cargo clippy --locked -p factory --all-targets -- -D warnings
 
       - name: Clippy (server)
         if: env.SERVER != ''
-        run: cargo clippy --locked -p neon_shared -p neon_server --all-targets -- -D warnings
+        run: cargo clippy --locked -p factory_shared -p factory_server --all-targets -- -D warnings
 
       - name: Tests
         run: cargo test --locked --workspace
@@ -129,7 +129,7 @@ jobs:
           mkdir -p pack dist
           cp "target/release/$APP.exe" pack/
           "$USERPROFILE/.dotnet/tools/vpk" pack --packId "$PACK_ID" --packVersion "$VERSION" \
-            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel win-x64 \
+            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel win-x64 --icon logo/icon.ico \
             --packDir pack --mainExe "$APP.exe" --outputDir velopack
           ls -l velopack
 
@@ -191,7 +191,7 @@ jobs:
           mkdir -p pack dist
           cp "target/release/$APP" pack/
           vpk pack --packId "$PACK_ID" --packVersion "$VERSION" \
-            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel linux-x64 \
+            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel linux-x64 --icon logo/icon-512.png \
             --packDir pack --mainExe "$APP" --outputDir velopack
           ls -l velopack
 
@@ -246,7 +246,7 @@ jobs:
           mkdir -p pack dist
           cp "target/release/$APP" pack/
           vpk pack --packId "$PACK_ID" --packVersion "$VERSION" \
-            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel osx-arm64 \
+            --packTitle "$PACK_TITLE" --packAuthors "Joko Games" --channel osx-arm64 --icon logo/icon.icns \
             --packDir pack --mainExe "$APP" --outputDir velopack
           ls -l velopack
 
@@ -299,13 +299,13 @@ jobs:
       - name: Build the native library
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          cargo ndk -t arm64-v8a -P 26 -o android/app/src/main/jniLibs build --locked --release -p neonforge
+          cargo ndk -t arm64-v8a -P 26 -o android/app/src/main/jniLibs build --locked --release -p factory
 
       - name: Build the APK
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           gradle -p android assembleRelease \
-            -PneonVersionCode=${{ github.run_number }} -PneonVersionName="$version"
+            -PfactoryVersionCode=${{ github.run_number }} -PfactoryVersionName="$version"
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/$APP-android.apk"
 
@@ -393,4 +393,4 @@ jobs:
       - name: Publish the page
         run: |
           DEPLOY_SSH_KEY="$HOME/.ssh/deploy_key" ./deploy/deploy.sh "$GITHUB_REF_NAME"
-          echo "NEON·FORGE ${GITHUB_REF_NAME#v} is live at https://$DEPLOY_HOST/mobile/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Factory ${GITHUB_REF_NAME#v} is live at https://$DEPLOY_HOST/factory/" >> "$GITHUB_STEP_SUMMARY"

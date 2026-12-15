@@ -5,7 +5,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use neon_shared::ids::PlayerSecret;
+use factory_shared::ids::PlayerSecret;
 
 /// Application data directory (computed once).
 pub fn data_dir() -> PathBuf {
@@ -22,7 +22,7 @@ fn compute_data_dir() -> PathBuf {
             return p;
         }
     }
-    if let Ok(p) = std::env::var("NEON_DATA_DIR") {
+    if let Ok(p) = std::env::var("FACTORY_DATA_DIR") {
         return PathBuf::from(p);
     }
     #[cfg(target_os = "windows")]
@@ -98,7 +98,7 @@ impl Profile {
 
     pub fn save(&self) {
         let text = format!(
-            "# Profil NEON·FORGE — ne partage pas la ligne secret\nsecret={:032x}\nname={}\nlast_server={}\n",
+            "# Profil Factory — ne partage pas la ligne secret\nsecret={:032x}\nname={}\nlast_server={}\n",
             self.secret.0, self.name, self.last_server
         );
         let path = Self::path();

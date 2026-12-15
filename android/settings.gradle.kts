@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "neonforge"
+rootProject.name = "factory"
 include(":app")

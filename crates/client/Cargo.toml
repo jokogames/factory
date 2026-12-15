@@ -1,21 +1,21 @@
 [package]
-name = "neonforge"
+name = "factory"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Game client (mobile first, then desktop and web)."
 
 [lib]
-name = "neonforge"
+name = "factory"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "neonforge"
+name = "factory"
 path = "src/main.rs"
 
 [dependencies]
-neon_shared = { path = "../shared" }
-neon_server = { path = "../server" }
+factory_shared = { path = "../shared" }
+factory_server = { path = "../server" }
 log.workspace = true
 ewebsock = "0.8"
 bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui"] }
@@ -27,6 +27,9 @@ sys-locale = "0.3"
 # version.
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 velopack = "=1.3.39-g8d2844f"
+# The window's icon (src/window_icon.rs): Bevy has no setting for it, so it is given to winit, in the
+# version Bevy uses, adding none of its features.
+winit = { version = "0.30.13", default-features = false }
 
 [target.'cfg(target_os = "android")'.dependencies]
 bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "android-native-activity"] }
@@ -38,3 +41,7 @@ wgpu = { version = "30", default-features = false, features = ["gles"] }
 jni = "0.21"
 # Redirects stderr to a file (Rust abort messages).
 libc = "0.2"
+
+# The program's icon on Windows (build.rs).
+[build-dependencies]
+winresource = "0.1"

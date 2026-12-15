@@ -1,7 +1,7 @@
 //! World instance server.
 //!
 //! A server runs **one** world instance. The same code runs:
-//! - as a dedicated server (`neon-server`),
+//! - as a dedicated server (`factory-server`),
 //! - embedded in the client for solo play (listening on 127.0.0.1 only),
 //! - embedded in the client to host a LAN game.
 //!

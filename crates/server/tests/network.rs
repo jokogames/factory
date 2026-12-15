@@ -3,10 +3,10 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
+use factory_server::{ServerConfig, start_in_background};
+use factory_shared::ids::PlayerSecret;
+use factory_shared::protocol::{self, ClientMsg, PROTOCOL_VERSION, ServerMsg};
 use futures_util::{SinkExt, StreamExt};
-use neon_server::{ServerConfig, start_in_background};
-use neon_shared::ids::PlayerSecret;
-use neon_shared::protocol::{self, ClientMsg, PROTOCOL_VERSION, ServerMsg};
 use tokio_tungstenite::tungstenite::Message;
 
 async fn join(url: &str, secret: u128) -> (impl Sized, Vec<ServerMsg>) {

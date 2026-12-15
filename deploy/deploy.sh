@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts NEON·FORGE's page online at https://<host>/mobile/ (the old /project-mobile/ redirects there):
+# Puts Factory's page online at https://<host>/factory/ (the old /mobile/ and /project-mobile/ redirect there):
 # packs the page, uploads it, runs setup.sh and install.sh there. The APK, the desktop game and the
 # server are downloads from the GitHub release, which the page lists through the site's
 # /shared/joko.js.
@@ -28,10 +28,11 @@ say "staging $version"
 mkdir -p "$stage/site"
 cp deploy/setup.sh deploy/install.sh "$stage/"
 cp deploy/site/* "$stage/site/"
+cp logo/logo.svg "$stage/site/favicon.svg"
 sed -i "s/__VERSION__/${version#v}/g" "$stage/site/index.html"
 tar -czf "$stage.tar.gz" -C "$stage" .
 
-remote=/tmp/project-mobile-deploy
+remote=/tmp/factory-deploy
 say "uploading to $host"
 scp "${ssh_opts[@]}" "$stage.tar.gz" "$target:$remote.tar.gz"
 rm -f "$stage.tar.gz"
@@ -43,12 +44,14 @@ tar -xzf $remote.tar.gz -C $remote
 cd $remote && sh setup.sh && sh install.sh
 rm -rf $remote $remote.tar.gz"
 
-url="https://$host/mobile/"
+url="https://$host/factory/"
 say "checking $url"
 page=$(curl -s -o /dev/null -w '%{http_code}' "$url")
-old=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/project-mobile/")
-echo "    page $page, old address $old"
+echo "    page $page"
 [[ "$page" == 200 ]] || die "the page is not reachable at $url"
-[[ "$old" == "301 $url" ]] || die "/project-mobile/ does not redirect to $url"
+for path in mobile project-mobile; do
+    old=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/$path/")
+    [[ "$old" == "301 $url" ]] || die "/$path/ does not redirect to $url ($old)"
+done
 curl -s "$url" | grep -q "${version#v}" || die "the page does not show ${version#v}"
 say "online at $url"

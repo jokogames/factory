@@ -4,7 +4,7 @@
 //! - **Solo**: an embedded server listens on 127.0.0.1 (invisible to the network);
 //! - **LAN host**: an embedded server listens on the local network and answers
 //!   discovery; other phones join it;
-//! - **Remote**: connection to a dedicated server (`neon-server`).
+//! - **Remote**: connection to a dedicated server (`factory-server`).
 
 use crate::lang::t;
 use std::collections::HashMap;
@@ -14,13 +14,13 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use ewebsock::{WsEvent, WsMessage};
-use neon_server::{ServerConfig, ServerHandle, start_in_background};
-use neon_shared::Pos;
-use neon_shared::ids::{PlayerId, SessionId};
-use neon_shared::protocol::{
+use factory_server::{ServerConfig, ServerHandle, start_in_background};
+use factory_shared::Pos;
+use factory_shared::ids::{PlayerId, SessionId};
+use factory_shared::protocol::{
     self, ClientMsg, DEFAULT_PORT, Monument, PROTOCOL_VERSION, PlayerSnapshot, ServerMsg, WorldInfo,
 };
-use neon_shared::sync::lock;
+use factory_shared::sync::lock;
 
 use crate::AppState;
 use crate::storage::{Profile, data_dir};
@@ -105,7 +105,7 @@ impl LanScan {
         let running = self.running.clone();
         std::thread::spawn(move || {
             while running.load(Ordering::SeqCst) {
-                let found = neon_server::discovery::probe(Duration::from_millis(900));
+                let found = factory_server::discovery::probe(Duration::from_millis(900));
                 *lock(&results) = found.into_iter().map(|(a, i)| (a, i.name, i.players)).collect();
                 std::thread::sleep(Duration::from_millis(600));
             }
@@ -153,7 +153,7 @@ pub fn connect(commands: &mut Commands, profile: &Profile, mode: NetMode, now: f
                 .or_else(|_| start_in_background(cfg(0)))
                 .map_err(|e| format!("{} {e}", t("LAN server:", "Serveur LAN :")))?;
             let port = server.addr.port();
-            let lan = neon_server::discovery::local_ipv4().map(|ip| format!("{ip}:{port}"));
+            let lan = factory_server::discovery::local_ipv4().map(|ip| format!("{ip}:{port}"));
             (format!("ws://127.0.0.1:{port}"), Some(server), NetMode::Host { lan_addr: lan })
         }
         NetMode::Remote { url } => {

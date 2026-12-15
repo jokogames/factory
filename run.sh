@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NEON FORGE: builds and runs it, in release unless told otherwise. Windows: run.ps1.
+# Factory: builds and runs it, in release unless told otherwise. Windows: run.ps1.
 #
 #   ./run.sh                             build, then play (solo runs its own server)
 #   ./run.sh --clients 2                 two players: one hosts, the other joins
@@ -72,14 +72,14 @@ trap 'exit 130' INT TERM
 profile=debug
 release_arg=()
 if $release; then profile=release; release_arg=(--release); fi
-exe=target/$profile/neonforge
-server_exe=target/$profile/neon-server
+exe=target/$profile/factory
+server_exe=target/$profile/factory-server
 
 if $check || $test; then
     if $check; then
         run_cargo fmt --all --check
-        run_cargo clippy -p neonforge --all-targets -- -D warnings
-        run_cargo clippy -p neon_shared -p neon_server --all-targets -- -D warnings
+        run_cargo clippy -p factory --all-targets -- -D warnings
+        run_cargo clippy -p factory_shared -p factory_server --all-targets -- -D warnings
     fi
     if $test; then
         if ! $profile_given; then release_arg=(); fi
@@ -89,9 +89,9 @@ if $check || $test; then
 fi
 
 if ! $skip_build; then
-    if ! $server_only; then run_cargo build ${release_arg[@]+"${release_arg[@]}"} -p neonforge --bin neonforge; fi
+    if ! $server_only; then run_cargo build ${release_arg[@]+"${release_arg[@]}"} -p factory --bin factory; fi
     if $server_only || $build_only; then
-        run_cargo build ${release_arg[@]+"${release_arg[@]}"} -p neon_server --bin neon-server
+        run_cargo build ${release_arg[@]+"${release_arg[@]}"} -p factory_server --bin factory-server
     fi
 fi
 if $build_only; then exit 0; fi
@@ -106,7 +106,7 @@ fi
 for ((n = 2; n <= clients; n++)); do
     say "starting window $n"
     # A profile of its own.
-    NEON_DATA_DIR="$PWD/target/data-$n" "$exe" ${rest[@]+"${rest[@]}"} &
+    FACTORY_DATA_DIR="$PWD/target/data-$n" "$exe" ${rest[@]+"${rest[@]}"} &
     started+=($!)
 done
 

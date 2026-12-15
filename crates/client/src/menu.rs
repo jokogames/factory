@@ -2,7 +2,7 @@
 
 use crate::lang::t;
 use bevy::prelude::*;
-use neon_shared::protocol::Monument;
+use factory_shared::protocol::Monument;
 
 use crate::AppState;
 use crate::game::monument::spawn_monument;
@@ -11,7 +11,7 @@ use crate::palette::{self, ACCENT, ACCENT2};
 use crate::settings::Graphics;
 use crate::storage::Profile;
 use crate::ui_kit::{UiAction, UiActionFired, button, key, small_button, text};
-use neon_shared::sync::lock;
+use factory_shared::sync::lock;
 
 #[derive(Resource, Default, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum MenuScreen {
@@ -33,8 +33,8 @@ struct AddressText;
 #[derive(Component)]
 struct LanList;
 
-/// Optional public server, set at build time (`NEON_DEFAULT_SERVER`).
-const DEFAULT_SERVER: Option<&str> = option_env!("NEON_DEFAULT_SERVER");
+/// Optional public server, set at build time (`FACTORY_DEFAULT_SERVER`).
+const DEFAULT_SERVER: Option<&str> = option_env!("FACTORY_DEFAULT_SERVER");
 
 pub struct MenuPlugin;
 
@@ -204,14 +204,14 @@ fn rebuild_menu(
         .id();
 
     let header = vec![
-        commands.spawn(text("NEON·FORGE", 34.0, palette::pastel(ACCENT))).id(),
+        commands.spawn(text("Factory", 34.0, palette::pastel(ACCENT))).id(),
         commands
             .spawn(text(
                 format!(
                     "{} · v{} ({})",
                     t("networked automation", "auto-usinage en réseau"),
                     env!("CARGO_PKG_VERSION"),
-                    option_env!("NEON_BUILD").map(|b| format!("build {b}")).unwrap_or("dev".into())
+                    option_env!("FACTORY_BUILD").map(|b| format!("build {b}")).unwrap_or("dev".into())
                 ),
                 14.0,
                 palette::TEXT_DIM,
@@ -408,13 +408,13 @@ fn refresh_lan_list(
     }
 }
 
-/// Dev tool: `NEON_AUTOSTART=solo|host` starts a game right away.
+/// Dev tool: `FACTORY_AUTOSTART=solo|host` starts a game right away.
 fn dev_autostart(mut out: MessageWriter<UiActionFired>, mut done: Local<bool>) {
     if *done {
         return;
     }
     *done = true;
-    match std::env::var("NEON_AUTOSTART").as_deref() {
+    match std::env::var("FACTORY_AUTOSTART").as_deref() {
         Ok("solo") => {
             out.write(UiActionFired(UiAction::Solo));
         }

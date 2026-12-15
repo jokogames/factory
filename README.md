@@ -1,4 +1,4 @@
-# NEON·FORGE
+# Factory
 
 Jeu d'auto-usinage en réseau, mobile d'abord, en Rust. Monde ouvert vu de dessus
 (2.5D), tout en géométrie, esthétique néon aux couleurs pastel. Aucun asset externe :
@@ -6,8 +6,8 @@ tout est généré par le code.
 
 ## Télécharger l'APK
 
-Page de téléchargement : <https://jokogames.com/project-mobile/>. Ouvre-la depuis le
-téléphone, télécharge `neonforge.apk` et installe-le (autoriser les « sources
+Page de téléchargement : <https://jokogames.com/factory/>. Ouvre-la depuis le
+téléphone, télécharge `factory-android.apk` et installe-le (autoriser les « sources
 inconnues » la première fois). Les APK sont aussi attachés aux *Releases* du dépôt.
 Toutes les versions sont signées avec la même clé de test (`android/dev.keystore`),
 donc chaque APK s'installe par-dessus le précédent sans perdre son profil ni ses mondes.
@@ -40,7 +40,7 @@ l'écran t'y ramène.
 
 Un serveur = une instance de monde (sauvegardée dans `server-data/world.bin`). Le
 binaire Linux est aussi publié avec chaque version. Pour qu'un APK propose un
-« Serveur public », définis la variable de dépôt `NEON_DEFAULT_SERVER`
+« Serveur public », définis la variable de dépôt `FACTORY_DEFAULT_SERVER`
 (ex. `ws://mon.serveur:7878`).
 
 ## Publier une version
@@ -73,7 +73,7 @@ APK en local (SDK + NDK Android requis) :
 
 ```sh
 cargo install cargo-ndk
-cargo ndk -t arm64-v8a -P 26 -o android/app/src/main/jniLibs build --release -p neonforge
+cargo ndk -t arm64-v8a -P 26 -o android/app/src/main/jniLibs build --release -p factory
 gradle -p android assembleRelease   # → android/app/build/outputs/apk/release/
 ```
 

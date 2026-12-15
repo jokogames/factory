@@ -4,10 +4,10 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use neon_shared::ids::{PlayerId, PlayerSecret, SessionId, WorldId};
-use neon_shared::protocol::{Monument, PlayerSnapshot, WorldInfo};
-use neon_shared::rng::{Rng, hash_seed};
-use neon_shared::{Pos, spawn};
+use factory_shared::ids::{PlayerId, PlayerSecret, SessionId, WorldId};
+use factory_shared::protocol::{Monument, PlayerSnapshot, WorldInfo};
+use factory_shared::rng::{Rng, hash_seed};
+use factory_shared::{Pos, spawn};
 use serde::{Deserialize, Serialize};
 
 const SAVE_VERSION: u32 = 1;
@@ -216,7 +216,7 @@ impl World {
         }
         let dt = s.last_update.elapsed().as_secs_f32();
         let allowed = MAX_SPEED * dt + 8.0;
-        let d2 = neon_shared::dist2(s.pos, pos);
+        let d2 = factory_shared::dist2(s.pos, pos);
         if d2 > allowed * allowed {
             return false;
         }
@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn save_and_reload() {
-        let dir = std::env::temp_dir().join(format!("neon-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("factory-test-{}", std::process::id()));
         let path = dir.join("w.bin");
         let mut w = World::new("persist");
         w.join(PlayerSecret(9), "Z");

@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use neon_shared::ids::{PlayerId, SessionId};
-use neon_shared::protocol::{ClientMsg, TICK_HZ};
+use factory_shared::ids::{PlayerId, SessionId};
+use factory_shared::protocol::{ClientMsg, TICK_HZ};
 
 use super::monument::octahedron;
 use super::{Bob, Spin, from_pos, to_pos};
@@ -124,8 +124,8 @@ fn keyboard_input(
     time: Res<Time>,
 ) {
     let mut v = Vec2::ZERO;
-    // Dev tool: `NEON_AUTOMOVE=x,y` moves the player automatically after 3 s.
-    if let Ok(dir) = std::env::var("NEON_AUTOMOVE")
+    // Dev tool: `FACTORY_AUTOMOVE=x,y` moves the player automatically after 3 s.
+    if let Ok(dir) = std::env::var("FACTORY_AUTOMOVE")
         && let Some((x, y)) = dir.split_once(',')
         && time.elapsed_secs() > 3.0
     {

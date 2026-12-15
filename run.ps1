@@ -1,4 +1,4 @@
-# NEON FORGE: builds and runs it, in release unless told otherwise. Linux and macOS: run.sh.
+# Factory: builds and runs it, in release unless told otherwise. Linux and macOS: run.sh.
 #
 #   ./run.ps1                           build, then play (solo runs its own server)
 #   ./run.ps1 -Clients 2                two players: one hosts, the other joins
@@ -90,8 +90,8 @@ function Start-Background($exe, $arguments, $options = @{}) {
 
 $profileDir = if ($release) { 'release' } else { 'debug' }
 $releaseArg = @(if ($release) { '--release' })
-$exe = "target/$profileDir/neonforge.exe"
-$serverExe = "target/$profileDir/neon-server.exe"
+$exe = "target/$profileDir/factory.exe"
+$serverExe = "target/$profileDir/factory-server.exe"
 
 $oldJobs = $env:CARGO_BUILD_JOBS
 $oldThreads = $env:RUST_TEST_THREADS
@@ -105,8 +105,8 @@ try {
     if ($check -or $test) {
         if ($check) {
             Invoke-Cargo fmt --all --check
-            Invoke-Cargo clippy -p neonforge --all-targets '--' -D warnings
-            Invoke-Cargo clippy -p neon_shared -p neon_server --all-targets '--' -D warnings
+            Invoke-Cargo clippy -p factory --all-targets '--' -D warnings
+            Invoke-Cargo clippy -p factory_shared -p factory_server --all-targets '--' -D warnings
         }
         if ($test) {
             $testRelease = @(if ($profileGiven) { $releaseArg })
@@ -116,9 +116,9 @@ try {
     }
 
     if (-not $skipBuild) {
-        if (-not $serverOnly) { Invoke-Cargo build @releaseArg -p neonforge --bin neonforge }
+        if (-not $serverOnly) { Invoke-Cargo build @releaseArg -p factory --bin factory }
         if ($serverOnly -or $buildOnly) {
-            Invoke-Cargo build @releaseArg -p neon_server --bin neon-server
+            Invoke-Cargo build @releaseArg -p factory_server --bin factory-server
         }
     }
     if ($buildOnly) { return }
@@ -134,8 +134,8 @@ try {
     for ($n = 2; $n -le $clients; $n++) {
         Say "starting window $n"
         # A profile of its own.
-        $env:NEON_DATA_DIR = Join-Path $PSScriptRoot "target/data-$n"
-        try { Start-Background $exe $rest | Out-Null } finally { $env:NEON_DATA_DIR = $null }
+        $env:FACTORY_DATA_DIR = Join-Path $PSScriptRoot "target/data-$n"
+        try { Start-Background $exe $rest | Out-Null } finally { $env:FACTORY_DATA_DIR = $null }
     }
 
     Say "running $exe"

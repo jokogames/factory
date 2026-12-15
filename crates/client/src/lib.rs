@@ -1,7 +1,7 @@
-//! NEON·FORGE — client.
+//! Factory — client.
 //!
 //! The same code serves Android (`cdylib` loaded by `NativeActivity`), desktop
-//! (`neonforge` binary) and, later, the web.
+//! (`factory` binary) and, later, the web.
 
 // Bevy system queries are inherently long types.
 #![allow(clippy::type_complexity)]
@@ -21,6 +21,8 @@ pub mod report;
 pub mod settings;
 pub mod storage;
 pub mod ui_kit;
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
+mod window_icon;
 
 /// Application states.
 #[derive(States, Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -52,9 +54,9 @@ pub fn run() {
     if crash.previous_crashed {
         let crashed_backend = if fallback.is_some() { "OpenGL ES" } else { "Vulkan" };
         let header = format!(
-            "NEON·FORGE v{} build {}\nMoteur au moment du plantage : {}\nErreur : {}\n",
+            "Factory v{} build {}\nMoteur au moment du plantage : {}\nErreur : {}\n",
             env!("CARGO_PKG_VERSION"),
-            option_env!("NEON_BUILD").unwrap_or("dev"),
+            option_env!("FACTORY_BUILD").unwrap_or("dev"),
             crashed_backend,
             crash.message.as_deref().unwrap_or("(aucune panique Rust : plantage natif ou arrêt par le système)").trim()
         );
@@ -87,15 +89,11 @@ pub fn run() {
         DefaultPlugins
             .set(TaskPoolPlugin { task_pool_options: task_pool_options() })
             .set(WindowPlugin {
-                primary_window: Some(Window {
-                    title: "NEON·FORGE".into(),
-                    resolution: window_size().into(),
-                    ..default()
-                }),
+                primary_window: Some(Window { title: "Factory".into(), resolution: window_size().into(), ..default() }),
                 ..default()
             })
             .set(bevy::log::LogPlugin {
-                filter: "info,wgpu=warn,wgpu_hal=warn,naga=warn,neonforge=debug".into(),
+                filter: "info,wgpu=warn,wgpu_hal=warn,naga=warn,factory=debug".into(),
                 custom_layer: logfile::layer,
                 ..default()
             })
@@ -109,6 +107,8 @@ pub fn run() {
     {
         warn!("Cannot install the embedded font: {e}");
     }
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
+    app.add_plugins(window_icon::WindowIconPlugin);
     app.insert_resource(profile)
         .insert_resource(crash.clone())
         .insert_resource(graphics)
@@ -142,9 +142,9 @@ fn task_pool_options() -> TaskPoolOptions {
     options
 }
 
-/// Desktop window size; `NEON_WINDOW=800x360` simulates a phone.
+/// Desktop window size; `FACTORY_WINDOW=800x360` simulates a phone.
 fn window_size() -> (u32, u32) {
-    std::env::var("NEON_WINDOW")
+    std::env::var("FACTORY_WINDOW")
         .ok()
         .and_then(|s| s.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?))))
         .unwrap_or((540, 960))

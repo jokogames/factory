@@ -1,20 +1,23 @@
 #!/bin/sh
-# Sets the machine up for NEON·FORGE (project-mobile), once: run as root by the CI workflow's
+# Sets the machine up for Factory, once: run as root by the CI workflow's
 # Deploy job just before install.sh, from the unpacked archive. Once the machine is set up it says
 # so and does nothing.
 #
 # The site is a static page (the game and its server are downloads from the GitHub release): this
-# makes the web directory and /etc/apache2/project-mobile.conf, which serves it at /mobile/ and
-# redirects the old address /project-mobile/ there, and includes that file in the TLS virtual host
-# before the other sites' own proxies. The old web directory stays, empty, so the site's Rails app
-# (which takes every path without a folder there) leaves the redirect to Apache. The Apache step is
+# makes the web directory and /etc/apache2/project-mobile.conf, which serves it at /factory/ and
+# redirects the old addresses /mobile/ (until 2026-12-15) and /project-mobile/ there, and includes
+# that file in the TLS virtual host
+# before the other sites' own proxies. The old web directories stay, empty, so the site's Rails app
+# (which takes every path without a folder there) leaves the redirects to Apache. The Apache step is
 # checked with `apache2ctl configtest` and put back as it was if it fails.
 set -eu
 
+# The machine's Apache file keeps the game's first name: the virtual host already includes it.
 NAME=project-mobile
-SLUG=mobile
+SLUG=factory
+OLD=mobile
 WEB_DIR=/var/www/html/$SLUG
-OLD_DIR=/var/www/html/$NAME
+OLD_DIRS="/var/www/html/$NAME /var/www/html/$OLD"
 CONF=/etc/apache2/$NAME.conf
 STAMP=$(date +%Y%m%d-%H%M%S)
 
@@ -25,23 +28,26 @@ VHOST=$(apache2ctl -S 2>/dev/null | sed -n 's/^\*:443 .*(\(.*\):[0-9]*)$/\1/p' |
 [ -n "$VHOST" ] || die "no TLS virtual host (*:443) found; the certificate is the maintainer's to make"
 VHOST=$(readlink -f "$VHOST")
 
-if [ -d "$WEB_DIR" ] && [ -d "$OLD_DIR" ] && [ -f "$CONF" ] && grep -qF "Alias /$SLUG " "$CONF" \
+if [ -d "$WEB_DIR" ] && [ -f "$CONF" ] && grep -qF "Alias /$SLUG " "$CONF" \
     && grep -qF "Include $CONF" "$VHOST"; then
     say "the machine is already set up for $NAME"
     exit 0
 fi
 
 say "the web directory"
-mkdir -p "$WEB_DIR" "$OLD_DIR"
+# shellcheck disable=SC2086 # a list of directories
+mkdir -p "$WEB_DIR" $OLD_DIRS
 
 say "the Apache configuration"
+[ ! -f "$CONF" ] || cp -p "$CONF" "$CONF.before"
 cat > "$CONF" <<CONF
-# $NAME: static pages at /$SLUG/, the old /$NAME/ redirecting there (deploy/setup.sh). Included
+# $NAME: static pages at /$SLUG/, the old /$OLD/ and /$NAME/ redirecting there (deploy/setup.sh). Included
 # from the :443 virtual host before the other sites' own proxies.
 ProxyPass /$SLUG !
+ProxyPass /$OLD !
 ProxyPass /$NAME !
 Alias /$SLUG $WEB_DIR
-RedirectMatch permanent "^/$NAME(/.*)?\$" "/$SLUG\$1"
+RedirectMatch permanent "^/($OLD|$NAME)(/.*)?\$" "/$SLUG\$2"
 <Directory "$WEB_DIR">
 	Options -Indexes
 	AllowOverride None
@@ -72,7 +78,7 @@ a2enmod -q headers deflate >/dev/null 2>&1 || true
 if ! apache2ctl configtest; then
     echo "error: the Apache configuration does not check out; putting it back as it was" >&2
     [ -f "$VHOST.before-$NAME.$STAMP" ] && mv -f "$VHOST.before-$NAME.$STAMP" "$VHOST"
-    rm -f "$CONF"
+    if [ -f "$CONF.before" ]; then mv -f "$CONF.before" "$CONF"; else rm -f "$CONF"; fi
     exit 1
 fi
 systemctl reload apache2

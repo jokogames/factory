@@ -3,7 +3,7 @@
 ```
 crates/
   shared/   protocole, identités, RNG déterministe, génération du monde, règle de spawn
-  server/   instance de monde autoritaire (lib + binaire neon-server)
+  server/   instance de monde autoritaire (lib + binaire factory-server)
   client/   jeu Bevy (lib cdylib pour Android, binaire pour desktop)
 android/    projet Gradle minimal (NativeActivity, aucun code Java)
 ```

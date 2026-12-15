@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use neon_shared::worldgen::{self, CHUNK_SIZE, FeatureKind};
+use factory_shared::worldgen::{self, CHUNK_SIZE, FeatureKind};
 
 use super::player::LocalPlayer;
 use super::{Bob, Spin};
@@ -130,7 +130,7 @@ fn stream_chunks(
                 commands.spawn((Transform::default(), Visibility::default(), DespawnOnExit(AppState::InGame))).id();
             for f in worldgen::chunk_features(info.seed, cx, cy) {
                 // Keep the area around monuments clear.
-                if monuments.iter().any(|m| neon_shared::dist2(*m, f.pos) < 16.0 * 16.0) {
+                if monuments.iter().any(|m| factory_shared::dist2(*m, f.pos) < 16.0 * 16.0) {
                     continue;
                 }
                 let (body, neon) = materials_for(&mut state, &mut materials, f.hue);
@@ -166,7 +166,7 @@ fn stream_chunks(
                         .id(),
                     FeatureKind::Shards => {
                         let parent = commands.spawn((base, Visibility::default())).id();
-                        let mut rng = neon_shared::rng::Rng::new(f.seed);
+                        let mut rng = factory_shared::rng::Rng::new(f.seed);
                         for i in 0..rng.range_u32(3, 5) {
                             let a = i as f32 * 2.1 + rng.range_f32(0.0, 1.0);
                             let d = rng.range_f32(0.4, 1.4);

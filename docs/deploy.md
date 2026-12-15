@@ -1,14 +1,14 @@
 # Déploiement
 
 Le jeu est publié sous forme d'une page de téléchargement statique (APK Android +
-binaire du serveur dédié), servie à `https://<hôte>/project-mobile/`.
+binaire du serveur dédié), servie à `https://<hôte>/factory/`.
 
 ## Déclenchement
 
 Le workflow `.github/workflows/deploy.yml` ne tourne que sur un tag `v*` :
 
-1. **Check** : tag = `v` + version de `Cargo.toml`, `cargo fmt --check`, `clippy -D warnings` et tests de `neon_shared` et
-   `neon_server`.
+1. **Check** : tag = `v` + version de `Cargo.toml`, `cargo fmt --check`, `clippy -D warnings` et tests de `factory_shared` et
+   `factory_server`.
 2. **Build server** / **Build Android** : binaire Linux x86_64 et APK arm64
    (`versionName` = tag sans le `v`, `versionCode` = numéro de run).
 3. **Publish release** : Release GitHub avec les deux fichiers.
@@ -22,7 +22,7 @@ Le workflow `.github/workflows/deploy.yml` ne tourne que sur un tag `v*` :
 | `DEPLOY_USER` | utilisateur SSH ayant les droits root |
 | `DEPLOY_SSH_KEY` | clé privée SSH autorisée sur la machine |
 
-Variable optionnelle : `NEON_DEFAULT_SERVER`, adresse `ws://…` du serveur public
+Variable optionnelle : `FACTORY_DEFAULT_SERVER`, adresse `ws://…` du serveur public
 proposé dans l'application (compilée dans l'APK).
 
 ## Scripts (`deploy/`)
@@ -36,13 +36,13 @@ proposé dans l'application (compilée dans l'APK).
 Déploiement manuel, depuis une machine qui a l'APK et le binaire :
 
 ```sh
-DEPLOY_HOST=exemple.org DEPLOY_USER=root ./deploy/deploy.sh v0.2.0 neonforge.apk neon-server-linux-x86_64
+DEPLOY_HOST=exemple.org DEPLOY_USER=root ./deploy/deploy.sh v0.2.0
 ```
 
 ## À savoir
 
 - L'hôte sert son `DocumentRoot` en statique : aucune configuration du serveur web
-  n'est nécessaire, seulement le dossier `project-mobile/`.
+  n'est nécessaire, seulement le dossier `factory/`.
 - Le client ne gère pas encore `wss://` (ewebsock compilé sans TLS) : un serveur
   public derrière HTTPS demandera d'activer TLS côté client.
 - Identifiant Android : `com.jokogames.neonforge` (depuis la v0.1.1 ; la v0.1.0 utilisait

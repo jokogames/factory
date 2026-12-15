@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use factory_shared::ids::SessionId;
+use factory_shared::protocol::{self, ClientMsg, PROTOCOL_VERSION, ServerMsg, TICK_HZ};
+use factory_shared::sync::lock;
 use futures_util::{SinkExt, StreamExt};
-use neon_shared::ids::SessionId;
-use neon_shared::protocol::{self, ClientMsg, PROTOCOL_VERSION, ServerMsg, TICK_HZ};
-use neon_shared::sync::lock;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, watch};
 use tokio_tungstenite::tungstenite::Message;
@@ -101,7 +101,7 @@ pub fn start_in_background(config: ServerConfig) -> std::io::Result<ServerHandle
     // memory of a worker pool on low-end phones.
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
     let (tx, rx) = watch::channel(false);
-    let thread = std::thread::Builder::new().name("neon-server-main".into()).spawn(move || {
+    let thread = std::thread::Builder::new().name("factory-server-main".into()).spawn(move || {
         rt.block_on(async move {
             match TcpListener::from_std(std_listener) {
                 Ok(listener) => serve(listener, config, rx).await,

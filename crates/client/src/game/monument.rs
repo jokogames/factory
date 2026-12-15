@@ -5,9 +5,9 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use neon_shared::ids::PlayerId;
-use neon_shared::protocol::Monument;
-use neon_shared::rng::Rng;
+use factory_shared::ids::PlayerId;
+use factory_shared::protocol::Monument;
+use factory_shared::rng::Rng;
 
 use super::{Bob, Pulse, Spin};
 use crate::AppState;

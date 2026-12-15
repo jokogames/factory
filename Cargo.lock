@@ -2825,6 +2825,46 @@ dependencies = [
 ]
 
 [[package]]
+name = "factory"
+version = "0.2.1"
+dependencies = [
+ "bevy",
+ "ewebsock",
+ "factory_server",
+ "factory_shared",
+ "jni 0.21.1",
+ "libc",
+ "log",
+ "sys-locale",
+ "velopack",
+ "wgpu",
+ "winit",
+ "winresource",
+]
+
+[[package]]
+name = "factory_server"
+version = "0.2.1"
+dependencies = [
+ "env_logger",
+ "factory_shared",
+ "futures-util",
+ "log",
+ "postcard",
+ "serde",
+ "tokio",
+ "tokio-tungstenite",
+]
+
+[[package]]
+name = "factory_shared"
+version = "0.2.1"
+dependencies = [
+ "postcard",
+ "serde",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4099,44 +4139,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
-]
-
-[[package]]
-name = "neon_server"
-version = "0.2.1"
-dependencies = [
- "env_logger",
- "futures-util",
- "log",
- "neon_shared",
- "postcard",
- "serde",
- "tokio",
- "tokio-tungstenite",
-]
-
-[[package]]
-name = "neon_shared"
-version = "0.2.1"
-dependencies = [
- "postcard",
- "serde",
-]
-
-[[package]]
-name = "neonforge"
-version = "0.2.1"
-dependencies = [
- "bevy",
- "ewebsock",
- "jni 0.21.1",
- "libc",
- "log",
- "neon_server",
- "neon_shared",
- "sys-locale",
- "velopack",
- "wgpu",
 ]
 
 [[package]]
@@ -7073,6 +7075,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "winresource"
+version = "0.1.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2bc6d36480b829272a5bdabf08e6dca8004761c1da7e35efef800540c66221b"
+dependencies = [
+ "toml",
+ "version_check",
 ]
 
 [[package]]

@@ -1,11 +1,11 @@
-// Minimal Android app: a NativeActivity loading libneonforge.so (built from Rust
+// Minimal Android app: a NativeActivity loading libfactory.so (built from Rust
 // by cargo-ndk into src/main/jniLibs). No Java/Kotlin code.
 plugins {
     id("com.android.application")
 }
 
-val versionCodeProp = (project.findProperty("neonVersionCode") as String?)?.toInt() ?: 1
-val versionNameProp = (project.findProperty("neonVersionName") as String?) ?: "0.1.0-dev"
+val versionCodeProp = (project.findProperty("factoryVersionCode") as String?)?.toInt() ?: 1
+val versionNameProp = (project.findProperty("factoryVersionName") as String?) ?: "0.1.0-dev"
 
 android {
     namespace = "com.jokogames.neonforge"

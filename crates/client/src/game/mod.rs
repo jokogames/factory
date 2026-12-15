@@ -70,11 +70,11 @@ fn animate(
 }
 
 /// 3D point → protocol 2D position.
-pub fn to_pos(v: Vec3) -> neon_shared::Pos {
+pub fn to_pos(v: Vec3) -> factory_shared::Pos {
     [v.x, v.z]
 }
 
 /// Protocol 2D position → 3D point on the ground.
-pub fn from_pos(p: neon_shared::Pos, y: f32) -> Vec3 {
+pub fn from_pos(p: factory_shared::Pos, y: f32) -> Vec3 {
     Vec3::new(p[0], y, p[1])
 }

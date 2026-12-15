@@ -18,7 +18,7 @@ const KEYWORDS: &[&str] = &[
     " E/",
     "libc",
     "DEBUG",
-    "neonforge",
+    "factory",
     "Rust",
     "wgpu",
     "naga",
@@ -146,7 +146,7 @@ pub fn exists() -> bool {
 /// Opens the share sheet with the report (Android). Elsewhere: returns its path.
 pub fn share() -> Result<(), String> {
     let text = std::fs::read_to_string(report_path()).map_err(|e| e.to_string())?;
-    share_text("Rapport NEON·FORGE", &text)
+    share_text("Rapport Factory", &text)
 }
 
 #[cfg(target_os = "android")]
