@@ -35,7 +35,7 @@ l'écran t'y ramène.
 ## Serveur dédié
 
 ```sh
-cargo run --release -p neon_server -- --port 7878 --name "Mon monde" --data ./server-data
+./run.sh --server-only --port 7878 --name "Mon monde" --data ./server-data   # Windows : ./run.ps1 -ServerOnly ...
 ```
 
 Un serveur = une instance de monde (sauvegardée dans `server-data/world.bin`). Le
@@ -57,11 +57,17 @@ git tag v0.2.0 && git push origin v0.2.0
 
 ## Développement
 
-```sh
-cargo run -p neonforge            # client desktop
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
+```powershell
+./run.ps1               # le jeu sur PC, en release
+./run.ps1 -Debug        # en debug
+./run.ps1 -Clients 2    # deux fenêtres, chacune avec son profil
+./run.ps1 -ServerOnly   # le serveur dédié seul
+./run.ps1 -Test         # les tests
+./run.ps1 -Check        # format et clippy, comme la CI
 ```
+
+Sous Linux et macOS : `./run.sh`, `./run.sh --debug`, `./run.sh --server-only`... Toutes les
+options : `./run.ps1 -Help`.
 
 APK en local (SDK + NDK Android requis) :
 
