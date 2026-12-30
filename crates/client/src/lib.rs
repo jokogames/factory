@@ -16,6 +16,8 @@ pub mod lang;
 pub mod logfile;
 pub mod menu;
 pub mod net;
+#[cfg(not(target_arch = "wasm32"))]
+mod pace;
 pub mod palette;
 pub mod report;
 pub mod settings;
@@ -109,6 +111,8 @@ pub fn run() {
     }
     #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
     app.add_plugins(window_icon::WindowIconPlugin);
+    #[cfg(not(target_arch = "wasm32"))]
+    app.add_plugins(pace::PacePlugin);
     app.insert_resource(profile)
         .insert_resource(crash.clone())
         .insert_resource(graphics)
